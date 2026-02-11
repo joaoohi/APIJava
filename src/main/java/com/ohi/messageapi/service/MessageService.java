@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import com.ohi.messageapi.exception.MessageNotFoundException;
 import com.ohi.messageapi.dto.MessageResponse;
 
+import java.io.PrintWriter;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -114,5 +115,35 @@ public class MessageService {
         message.setDataAlteracao(LocalDateTime.now());
 
         return repository.save(message);
+    }
+
+    public void exportarCsv(
+            String chave,
+            String canalCategoria,
+            String status,
+            PrintWriter writer
+    ) {
+
+        List<MessageResponse> mensagens = buscarComFiltros(
+                chave,
+                canalCategoria,
+                status
+        );
+
+        writer.println("Chave;Mensagem;Canal/Categoria;Status;Data Criação;Data Alteração");
+
+        for (MessageResponse m : mensagens) {
+            writer.printf(
+                    "\"%s\";\"%s\";\"%s\";\"%s\";\"%s\";\"%s\"%n",
+                    m.chave,
+                    m.mensagem.replace("\"", "\"\""),
+                    m.canalCategoria,
+                    m.status,
+                    m.dataCriacao,
+                    m.dataAlteracao
+            );
+        }
+
+        writer.flush();
     }
 }

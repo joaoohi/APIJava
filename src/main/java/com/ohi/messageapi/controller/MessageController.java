@@ -3,11 +3,14 @@ package com.ohi.messageapi.controller;
 import com.ohi.messageapi.model.Message;
 import com.ohi.messageapi.service.MessageService;
 import com.ohi.messageapi.dto.MessageRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.web.bind.annotation.*;
 import jakarta.validation.Valid;
 import com.ohi.messageapi.dto.MessageResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ResponseStatus;
+
+import java.io.IOException;
 import java.util.List;
 import com.ohi.messageapi.dto.MessageSearchRequest;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -70,6 +73,26 @@ public class MessageController {
                 request.canalCategoria,
                 request.status
         );
+    }
+
+    @GetMapping("/export")
+    public void exportarCsv(
+            @RequestParam(required = false) String chave,
+            @RequestParam(required = false) String canalCategoria,
+            @RequestParam(required = false) String status,
+            HttpServletResponse response
+    ) throws IOException {
+
+        response.setContentType("text/csv");
+        response.setCharacterEncoding("UTF-8");
+        response.setHeader(
+                "Content-Disposition",
+                "attachment; filename=mensagens.csv"
+        );
+
+        response.getWriter().write("\uFEFF");
+
+        service.exportarCsv(chave, canalCategoria, status, response.getWriter());
     }
 
 }
